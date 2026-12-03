@@ -1,0 +1,21 @@
+// EXEMPLO. NÃO publiques isto num projeto Firebase onde o jogo BLOXFIRE
+// já lê/escreve diretamente no Firestore a partir do cliente: bloquearia o jogo.
+// O painel usa o Admin SDK (ignora estas regras), por isso só precisa de que
+// as coleções de administração NÃO sejam acessíveis por jogadores.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Coleções do painel: nenhum cliente (jogador) lê ou escreve.
+    match /adminUsers/{doc=**}        { allow read, write: if false; }
+    match /adminTransactions/{doc=**} { allow read, write: if false; }
+    match /adminAuditLogs/{doc=**}    { allow read, write: if false; }
+    match /adminStats/{doc=**}        { allow read, write: if false; }
+
+    // Catálogo: o jogo pode ler, ninguém escreve pelo cliente.
+    match /skinCatalog/{doc} { allow read: if true; allow write: if false; }
+
+    // IMPORTANTE: as regras de "players" são as que o teu jogo já usa.
+    // Garante que um jogador NUNCA pode alterar o próprio campo de diamantes/skins.
+  }
+}
